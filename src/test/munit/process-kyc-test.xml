@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+      xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+
+    <munit:config name="process-kyc-test.xml" />
+
+    <munit:test name="test-valid-kyc-request" doc:id="test-valid-kyc-request" description="Test successful KYC processing with valid business rules">
+        <munit:execution>
+            <set-payload value='#[{
+                "account": "019231203",
+                "First Name": "Katie",
+                "Last Name": "Hunter",
+                "amount": 100.00,
+                "currency": "PHP",
+                "Birthday": "10-30-1992"
+            }]' doc:name="Set Valid KYC Request"/>
+            <flow-ref doc:name="Call process-kyc-subflow" name="process-kyc-subflow"/>
+        </munit:execution>
+        <munit:validation>
+            <munit-tools:assert-that doc:name="Assert response code is 200" expression="#[payload.'response code']" is="#[MunitTools::equalTo(200)]"/>
+            <munit-tools:assert-that doc:name="Assert response message is success" expression="#[payload.'response message']" is="#[MunitTools::equalTo('Successful kyc')]"/>
+        </munit:validation>
+    </munit:test>
+
+    <munit:test name="test-valid-kyc-request-usd-currency" doc:id="test-valid-kyc-request-usd-currency" description="Test successful KYC processing with USD currency">
+        <munit:execution>
+            <set-payload value='#[{
+                "account": "019231203",
+                "First Name": "John",
+                "Last Name": "Smith",
+                "amount": 500.00,
+                "currency": "USD",
+                "Birthday": "03-15-1985"
+            }]' doc:name="Set Valid KYC Request with USD"/>
+            <flow-ref doc:name="Call process-kyc-subflow" name="process-kyc-subflow"/>
+        </munit:execution>
+        <munit:validation>
+            <munit-tools:assert-that doc:name="Assert response code is 200" expression="#[payload.'response code']" is="#[MunitTools::equalTo(200)]"/>
+            <munit-tools:assert-that doc:name="Assert response message is success" expression="#[payload.'response message']" is="#[MunitTools::equalTo('Successful kyc')]"/>
+        </munit:validation>
+    </munit:test>
+
+    <munit:test name="test-valid-kyc-request-eur-currency" doc:id="test-valid-kyc-request-eur-currency" description="Test successful KYC processing with EUR currency">
+        <munit:execution>
+            <set-payload value='#[{
+                "account": "019231203",
+                "First Name": "Maria",
+                "Last Name": "Garcia",
+                "amount": 750.00,
+                "currency": "EUR",
+                "Birthday": "07-22-1990"
+            }]' doc:name="Set Valid KYC Request with EUR"/>
+            <flow-ref doc:name="Call process-kyc-subflow" name="process-kyc-subflow"/>
+        </munit:execution>
+        <munit:validation>
+            <munit-tools:assert-that doc:name="Assert response code is 200" expression="#[payload.'response code']" is="#[MunitTools::equalTo(200)]"/>
+            <munit-tools:assert-that doc:name="Assert response message is success" expression="#[payload.'response message']" is="#[MunitTools::equalTo('Successful kyc')]"/>
+        </munit:validation>
+    </munit:test>
+
+    <munit:test name="test-invalid-age-under-18" doc:id="test-invalid-age-under-18" description="Test KYC processing fails for customer under 18">
+        <munit:execution>
+            <set-payload value='#[{
+                "account": "019231203",
+                "First Name": "Young",
+                "Last Name": "Person",
+                "amount": 100.00,
+                "currency": "PHP",
+                "Birthday": "01-01-2010"
+            }]' doc:name="Set KYC Request with Under 18 Age"/>
+            <flow-ref doc:name="Call process-kyc-subflow" name="process-kyc-subflow"/>
+        </munit:execution>
+        <munit:validation>
+            <munit-tools:assert-that doc:name="Assert response code is 422" expression="#[payload.'response code']" is="#[MunitTools::equalTo(422)]"/>
+            <munit-tools:assert-that doc:name="Assert response message is validation failed" expression="#[payload.'response message']" is="#[MunitTools::equalTo('Business validation failed')]"/>
+        </munit:validation>
+    </munit:test>
+
+    <munit:test name="test-invalid-currency" doc:id="test-invalid-currency" description="Test KYC processing fails for invalid currency">
+        <munit:execution>
+            <set-payload value='#[{
+                "account": "019231203",
+                "First Name": "Katie",
+                "Last Name": "Hunter",
+                "amount": 100.00,
+                "currency": "GBP",
+                "Birthday": "10-30-1992"
+            }]' doc:name="Set KYC Request with Invalid Currency"/>
+            <flow-ref doc:name="Call process-kyc-subflow" name="process-kyc-subflow"/>
+        </munit:execution>
+        <munit:validation>
+            <munit-tools:assert-that doc:name="Assert response code is 422" expression="#[payload.'response code']" is="#[MunitTools::equalTo(422)]"/>
+            <munit-tools:assert-that doc:name="Assert response message is validation failed" expression="#[payload.'response message']" is="#[MunitTools::equalTo('Business validation failed')]"/>
+        </munit:validation>
+    </munit:test>
+
+    <munit:test name="test-invalid-amount-zero" doc:id="test-invalid-amount-zero" description="Test KYC processing fails for zero amount">
+        <munit:execution>
+            <set-payload value='#[{
+                "account": "019231203",
+                "First Name": "Katie",
+                "Last Name": "Hunter",
+                "amount": 0.00,
+                "currency": "PHP",
+                "Birthday": "10-30-1992"
+            }]' doc:name="Set KYC Request with Zero Amount"/>
+            <flow-ref doc:name="Call process-kyc-subflow" name="process-kyc-subflow"/>
+        </munit:execution>
+        <munit:validation>
+            <munit-tools:assert-that doc:name="Assert response code is 422" expression="#[payload.'response code']" is="#[MunitTools::equalTo(422)]"/>
+            <munit-tools:assert-that doc:name="Assert response message is validation failed" expression="#[payload.'response message']" is="#[MunitTools::equalTo('Business validation failed')]"/>
+        </munit:validation>
+    </munit:test>
+
+    <munit:test name="test-invalid-amount-negative" doc:id="test-invalid-amount-negative" description="Test KYC processing fails for negative amount">
+        <munit:execution>
+            <set-payload value='#[{
+                "account": "019231203",
+                "First Name": "Katie",
+                "Last Name": "Hunter",
+                "amount": -50.00,
+                "currency": "PHP",
+                "Birthday": "10-30-1992"
+            }]' doc:name="Set KYC Request with Negative Amount"/>
+            <flow-ref doc:name="Call process-kyc-subflow" name="process-kyc-subflow"/>
+        </munit:execution>
+        <munit:validation>
+            <munit-tools:assert-that doc:name="Assert response code is 422" expression="#[payload.'response code']" is="#[MunitTools::equalTo(422)]"/>
+            <munit-tools:assert-that doc:name="Assert response message is validation failed" expression="#[payload.'response message']" is="#[MunitTools::equalTo('Business validation failed')]"/>
+        </munit:validation>
+    </munit:test>
+
+    <munit:test name="test-multiple-validation-failures" doc:id="test-multiple-validation-failures" description="Test KYC processing fails for multiple validation errors">
+        <munit:execution>
+            <set-payload value='#[{
+                "account": "019231203",
+                "First Name": "Young",
+                "Last Name": "Person",
+                "amount": -10.00,
+                "currency": "JPY",
+                "Birthday": "01-01-2015"
+            }]' doc:name="Set KYC Request with Multiple Validation Errors"/>
+            <flow-ref doc:name="Call process-kyc-subflow" name="process-kyc-subflow"/>
+        </munit:execution>
+        <munit:validation>
+            <munit-tools:assert-that doc:name="Assert response code is 422" expression="#[payload.'response code']" is="#[MunitTools::equalTo(422)]"/>
+            <munit-tools:assert-that doc:name="Assert response message is validation failed" expression="#[payload.'response message']" is="#[MunitTools::equalTo('Business validation failed')]"/>
+        </munit:validation>
+    </munit:test>
+
+</mule>
