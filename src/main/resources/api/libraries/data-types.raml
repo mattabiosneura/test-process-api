@@ -9,12 +9,12 @@ types:
         example: "019231203"
         required: true
         description: Account number
-      "First Name":
+      firstName:
         type: string
         example: "Katie"
         required: true
         description: Customer first name
-      "Last Name":
+      lastName:
         type: string
         example: "Hunter"
         required: true
@@ -30,30 +30,30 @@ types:
         example: "PHP"
         required: true
         description: Currency code
-      Birthday:
+      birthday:
         type: string
         example: "10-30-1992"
         required: true
         description: Date of birth in MM-DD-YYYY format
     example:
       account: "019231203"
-      "First Name": "Katie"
-      "Last Name": "Hunter"
+      firstName: "Katie"
+      lastName: "Hunter"
       amount: 100.00
       currency: "PHP"
-      Birthday: "10-30-1992"
+      birthday: "10-30-1992"
 
   KycResponse:
     type: object
     properties:
-      "response code":
+      responseCode:
         type: integer
         example: 200
         description: HTTP response code
-      "response message":
+      responseMessage:
         type: string
         example: "Successful kyc"
         description: Response message
     example:
-      "response code": 200
-      "response message": "Successful kyc"
+      responseCode: 200
+      responseMessage: "Successful kyc"

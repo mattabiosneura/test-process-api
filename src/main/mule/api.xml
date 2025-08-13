@@ -8,15 +8,9 @@
                           http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
                           http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd">
 
-    <http:listener-config name="test-process-api-httpListenerConfig">
-        <http:listener-connection host="0.0.0.0" port="8083" />
-    </http:listener-config>
-
-    <apikit:config name="test-process-api-config" raml="api/test-process-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
-
-    <flow name="test-process-api-main">
-        <http:listener doc:name="Listener" config-ref="test-process-api-httpListenerConfig" path="/test-process-api/*"/>
-        <apikit:router config-ref="test-process-api-config" />
+    <flow name="testProcessApiMain">
+        <http:listener doc:name="Listener" config-ref="testProcessApiHttpListenerConfig" path="/test-process-api/*"/>
+        <apikit:router config-ref="testProcessApiConfig" />
         <error-handler>
             <on-error-propagate type="APIKIT:BAD_REQUEST">
                 <ee:transform xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
@@ -99,8 +93,8 @@ output application/json
         </error-handler>
     </flow>
 
-    <flow name="post:\kyc:test-process-api-config">
-        <flow-ref doc:name="Call process KYC subflow" name="process-kyc-subflow"/>
+    <flow name="post:\kyc:testProcessApiConfig">
+        <flow-ref doc:name="Call process KYC subflow" name="processKycSubflow"/>
     </flow>
 
 </mule>
